@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700&amp;family=Orbitron:wght@500;600;700;800&amp;display=swap">
-  <link rel="stylesheet" href="assets/css/styles.css?v=202611200942">
+  <link rel="stylesheet" href="assets/css/styles.css?v=202611281637">
   <meta property="og:site_name" content="Fixit4U">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
@@ -57,6 +57,7 @@
     "knowsAbout": ["iPhone repair", "Samsung phone repair", "Screen replacement", "Battery replacement", "Charging port repair", "Camera repair", "Water damage diagnostics", "Tablet repair", "Laptop repair", "Game console repair", "Smartwatch repair", "Data transfer", "Phone unlocking", "Buying and selling phones"]
   }
   </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where are you located?","acceptedAnswer":{"@type":"Answer","text":"1111 S College St, Ste 200 A, Auburn, AL 36832, with parking in front of the shop. Get directions."}},{"@type":"Question","name":"What are your hours?","acceptedAnswer":{"@type":"Answer","text":"Tuesday to Saturday 9 AM to 7 PM, and Sunday 10 AM to 5 PM. Closed Monday."}},{"@type":"Question","name":"Do I need an appointment?","acceptedAnswer":{"@type":"Answer","text":"No. Walk-ins are welcome. You can also make an appointment online."}},{"@type":"Question","name":"Can I text you?","acceptedAnswer":{"@type":"Answer","text":"Yes. Text us at (334) 849-0404."}},{"@type":"Question","name":"When will you reply to my message?","acceptedAnswer":{"@type":"Answer","text":"We reply during business hours by email, text or call, whichever you choose."}}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -246,6 +247,23 @@
                   <span class="chip"><input type="radio" name="reply" id="m-r2" value="Call"><label for="m-r2">Call</label></span>
                 </div>
               </div>
+              <div class="field full sms-consent" data-sms-consent hidden>
+                <label class="sms-check" for="m-sms"><input type="checkbox" id="m-sms" name="sms_consent" value="Yes"><span>I agree to receive text messages from RK International LLC (DBA Fixit4U) about my quote, appointment, repair status and device pickup. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not required to get a quote or buy anything. <a href="privacy.html#sms">Privacy Policy</a> · <a href="terms.html">Terms &amp; Conditions</a></span></label>
+              </div>
+              <div class="field full">
+                <label for="m-heard">How did you hear about us? <span class="opt">(optional)</span></label>
+                <select id="m-heard" name="heard_about">
+                  <option value="">Choose…</option>
+                  <option>Google search</option>
+                  <option>Google Maps</option>
+                  <option>Facebook</option>
+                  <option>Instagram</option>
+                  <option>Friend or family</option>
+                  <option>Walked by the shop</option>
+                  <option>I've been here before</option>
+                  <option>Other</option>
+                </select>
+              </div>
             </div>
             <input type="text" name="_honey" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
             <div class="form-foot">
@@ -262,6 +280,11 @@
         </div>
       </div>
     </section>
+    <section class="section" aria-labelledby="contact-faq-title">       <div class="wrap">         <div class="section-head">           <h2 id="contact-faq-title">Questions</h2>           <p>More answers on our <a href="faq.html">FAQ page</a>.</p>         </div>         <div class="faq-list">           <details class="faq-item"><summary>Where are you located?</summary><div class="faq-body"><p>1111 S College St, Ste 200 A, Auburn, AL 36832, with parking in front of the shop. <a href="https://www.google.com/maps/dir/?api=1&amp;destination=1111+S+College+St+Ste+200+A%2C+Auburn%2C+AL+36832" target="_blank" rel="noopener">Get directions</a>.</p></div></details>
+          <details class="faq-item"><summary>What are your hours?</summary><div class="faq-body"><p>Tuesday to Saturday 9 AM to 7 PM, and Sunday 10 AM to 5 PM. Closed Monday.</p></div></details>
+          <details class="faq-item"><summary>Do I need an appointment?</summary><div class="faq-body"><p>No. Walk-ins are welcome. You can also <a href="appointment.html">make an appointment online</a>.</p></div></details>
+          <details class="faq-item"><summary>Can I text you?</summary><div class="faq-body"><p>Yes. Text us at <a href="sms:+13348490404">(334) 849-0404</a>.</p></div></details>
+          <details class="faq-item"><summary>When will you reply to my message?</summary><div class="faq-body"><p>We reply during business hours by email, text or call, whichever you choose.</p></div></details>         </div>       </div>     </section> 
     <section class="section-tight cta-band" aria-labelledby="cta-title">
       <div class="wrap cta-inner">
         <div>
@@ -334,6 +357,7 @@
         <a href="faq.html">FAQ</a>
         <a href="contact.html">Contact</a>
         <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
       </nav>
       <span class="f-copy">&copy; <span data-year>2026</span> Fixit4U. Phone, tablet and laptop repair in Auburn, AL.</span>
       <button class="to-top" type="button" data-to-top aria-label="Back to top">
@@ -346,12 +370,12 @@
     <a class="btn btn-ghost" href="tel:+13348490404">Call now</a>
     <a class="btn btn-primary" href="book.html">Free quote</a>
   </nav>
-  <script src="assets/js/fx.js?v=202611200942" defer></script>
-  <script src="assets/js/analytics.js?v=202611200942" defer></script>
-  <script src="assets/js/assistant.js?v=202611200942" defer></script>
+  <script src="assets/js/fx.js?v=202611281637" defer></script>
+  <script src="assets/js/analytics.js?v=202611281637" defer></script>
+  <script src="assets/js/assistant.js?v=202611281637" defer></script>
 
-  <script src="assets/js/config.js?v=202611200942"></script>
-  <script src="assets/js/main.js?v=202611200942"></script>
-  <script src="assets/js/contact.js?v=202611200942"></script>
+  <script src="assets/js/config.js?v=202611281637"></script>
+  <script src="assets/js/main.js?v=202611281637"></script>
+  <script src="assets/js/contact.js?v=202611281637"></script>
 </body>
 </html>
