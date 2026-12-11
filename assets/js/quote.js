@@ -510,6 +510,19 @@
     });
   });
 
+  // Prices updated from the Google Sheet: refresh the popular tags and the tool
+  document.addEventListener("fixit:prices", function () {
+    document.querySelectorAll("[data-pick]").forEach(function (a) {
+      var p = a.getAttribute("data-pick").split("|"), old = a.querySelector("span.p");
+      if (old) old.remove();
+      if (!p[0]) return;
+      var pr = p[2] ? findPrice(p[0], p[2], p[1]) : null;
+      var lo = pr && pr.from != null ? pr.from : lowest(p[0], p[1]);
+      if (lo != null) a.appendChild(el("span", "p", "from " + money(lo)));
+    });
+    render();
+  });
+
   // Preselect from URL (?device=iphone&model=...&repair=screen)
   var params = new URLSearchParams(location.search);
   state.part = params.get("part") || "";

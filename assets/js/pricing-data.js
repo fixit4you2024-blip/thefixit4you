@@ -371,3 +371,105 @@ window.FIXIT_PRICING = {
     return "";
   }
 };
+
+
+/* --------------------------------------------------------------------------
+   Prices from the owner's Google Sheet (config.js "priceSheet").
+   Sheet columns: Device, Model, Repair, From, To, Note
+   When the sheet loads, its prices REPLACE the list above, and pages that show
+   prices refresh themselves (event "fixit:prices"). If the sheet can't be
+   reached, the list above is used. The last good sheet is remembered in the
+   browser so returning visitors see current prices straight away.
+   -------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+  var P = window.FIXIT_PRICING, C = window.FIXIT || {};
+  var url = C.priceSheet;
+  if (!P || !url) return;
+  var KEY = "fx-prices:" + url;
+
+  function norm(s) { return String(s || "").trim().toLowerCase(); }
+  function deviceId(v) {
+    v = norm(v); if (!v) return "";
+    for (var i = 0; i < P.devices.length; i++) {
+      var d = P.devices[i], lab = norm(d.label);
+      if (v === d.id || v === lab || lab.indexOf(v) >= 0 || v.indexOf(d.id) >= 0) return d.id;
+    }
+    return "";
+  }
+  function repairId(v) {
+    v = norm(v); if (!v) return "";
+    if (P.repairs[v]) return v;
+    var dash = v.replace(/\s+/g, "-");
+    if (P.repairs[dash]) return dash;
+    for (var k in P.repairs) if (norm(P.repairs[k]).indexOf(v) === 0) return k;
+    return "";
+  }
+  function num(v) { var n = parseFloat(String(v || "").replace(/[$,\s]/g, "")); return isNaN(n) ? null : Math.round(n); }
+  function parseCSV(text) {
+    var rows = [], row = [], cell = "", q = false;
+    text = String(text).replace(/^\uFEFF/, "");
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+      else cell += ch;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+  function build(text) {
+    var rows = parseCSV(text);
+    if (rows.length < 2) return null;
+    var head = rows[0].map(norm), col = function (re) { for (var i = 0; i < head.length; i++) if (re.test(head[i])) return i; return -1; };
+    var cD = col(/^(device|type|brand)/), cM = col(/^model/), cR = col(/^(repair|service)/), cF = col(/^(from|price|low|min)/), cT = col(/^(to|high|max|up to)/), cN = col(/^note/);
+    if (cD < 0 || cR < 0 || cF < 0) return null;
+    var out = {}, n = 0, skipped = [];
+    rows.slice(1).forEach(function (r, i) {
+      var dev = deviceId(r[cD]), rep = repairId(r[cR]), from = num(r[cF]);
+      if (!dev && !rep && from === null) return; // blank row
+      if (!dev || !rep || from === null) { skipped.push(i + 2); return; }
+      var m = cM >= 0 ? String(r[cM] || "").trim() : "";
+      if (!m || /^(\*|all|any|all models|every model)$/i.test(m)) m = "*";
+      var to = cT >= 0 ? num(r[cT]) : null;
+      var e = { from: from, to: to === null ? from : Math.max(to, from) };
+      var note = cN >= 0 ? String(r[cN] || "").trim() : "";
+      if (note) e.note = note;
+      out[dev + "|" + m + "|" + rep] = e; n++;
+    });
+    if (skipped.length && window.console) console.warn("Price sheet: skipped rows " + skipped.join(", ") + " (check Device, Repair and From).");
+    return n ? out : null;
+  }
+  function apply(map) {
+    var same = JSON.stringify(map) === JSON.stringify(P.prices);
+    if (same) return false;
+    Object.keys(P.prices).forEach(function (k) { delete P.prices[k]; }); // same object, so every page keeps its reference
+    Object.keys(map).forEach(function (k) { P.prices[k] = map[k]; });
+    return true;
+  }
+  function announce() {
+    try { document.dispatchEvent(new CustomEvent("fixit:prices")); } catch (e) {}
+  }
+
+  // 1) last good sheet from this browser (instant)
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved && saved.prices) apply(saved.prices); } catch (e) {}
+  P.sheetStatus = "loading";
+
+  // 2) fresh copy from Google (updates within ~5 minutes of an edit)
+  var ctl = "AbortController" in window ? new AbortController() : null;
+  var tmr = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+  fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "t=" + Math.floor(Date.now() / 60000), { signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+    .then(function (txt) {
+      if (/^\s*</.test(txt)) throw new Error("not CSV");
+      var map = build(txt);
+      if (!map) throw new Error("no usable rows");
+      try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), prices: map })); } catch (e) {}
+      P.sheetStatus = "ok";
+      if (apply(map)) announce();
+    })
+    .catch(function (err) { P.sheetStatus = "failed"; if (window.console) console.warn("Price sheet failed, using pricing-data.js:", err && err.message); })
+    .then(function () { clearTimeout(tmr); });
+})();

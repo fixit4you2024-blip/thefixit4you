@@ -24,6 +24,8 @@
       model: function (v) { return v.trim().length >= 2 ? "" : "Tell us the model."; },
       name: function (v) { return v.trim().length >= 2 ? "" : "Enter your name."; },
       phone: function (v) { return digits(v).length === 10 ? "" : "Enter a 10-digit phone number."; },
+      // optional: checked only when filled in
+      email: function (v) { v = v.trim(); return !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "" : "Check your email address. It should look like name@example.com."; },
       // optional: an all-number entry must be a 15-digit IMEI; letters mean a serial number
       imei: function (v) { var s = v.replace(/[\s-]/g, ""); return !s || /[a-z]/i.test(s) || /^\d{15}$/.test(s) ? "" : "An IMEI is 15 digits. Check it and try again."; }
     };
@@ -64,6 +66,7 @@
       });
       var subject = form.getAttribute("data-subject") || "Website request";
       data._subject = subject + ": " + (data.model || "") + " (" + data.name + ")";
+      if (data.email) data._replyto = data.email;
       data._template = "table"; data._captcha = "false"; data._honey = "";
 
       btn.disabled = true;

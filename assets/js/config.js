@@ -52,7 +52,11 @@ window.FIXIT = {
   // "In stock" page: paste your Google Sheet link here (the "Publish to web" CSV link,
   // or the normal link with sharing set to "Anyone with the link can view").
   // Leave it empty to use the list in assets/js/for-sale.js instead.
-  stockSheet: "https://docs.google.com/spreadsheets/d/e/2PACX-1vThQRqqqClgCvevER8U9I7G8JInWJNK6qda3_xx-jX8djZODq0Y3HAemt-LjQ0QKnxXczRQVvVrj2OH/pub?gid=0&single=true&output=csv",
+  // Repair price estimates: paste the "Publish to web" CSV link of your price sheet here.
+  // Leave it empty to use the prices in assets/js/pricing-data.js instead.
+  priceSheet: "https://docs.google.com/spreadsheets/d/e/2PACX-1vThQRqqqClgCvevER8U9I7G8JInWJNK6qda3_xx-jX8djZODq0Y3HAemt-LjQ0QKnxXczRQVvVrj2OH/pub?gid=1996797311&single=true&output=csv",
+
+  stockSheet:"https://docs.google.com/spreadsheets/d/e/2PACX-1vThQRqqqClgCvevER8U9I7G8JInWJNK6qda3_xx-jX8djZODq0Y3HAemt-LjQ0QKnxXczRQVvVrj2OH/pub?gid=0&single=true&output=csv",
 
   // Reviews ------------------------------------------------------------
   reviews: {
@@ -68,7 +72,7 @@ window.FIXIT = {
     // LIVE GOOGLE REVIEWS: paste a Google Maps API key (with "Places API (New)"
     // and "Maps JavaScript API" enabled, restricted to your website address)
     // and the site will pull your newest good reviews straight from Google.
-    googleApiKey: "",
+    googleApiKey: "AIzaSyDELtv4Rh_gYHstO8EfB096cJACWW1kG5c",
     placeId: "",           // optional; found automatically from placeQuery
     placeQuery: "Fixit4U, 1111 S College St Ste 200 A, Auburn, AL 36832",
     minRating: 4,          // only show reviews with this many stars or more

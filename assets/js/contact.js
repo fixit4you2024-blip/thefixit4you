@@ -34,21 +34,22 @@
   el.phone.addEventListener("input", function () {
     if (el.phone.selectionStart === el.phone.value.length) el.phone.value = fmtPhone(el.phone.value);
   });
-  form.querySelectorAll("input[name=reply]").forEach(function (r) {
-    r.addEventListener("change", function () {
-      emailBox.hidden = reply() !== "Email";
-      if (!emailBox.hidden) el.email.focus();
-    });
-  });
+  var smsBox = form.querySelector("[data-sms-consent]");
+  function syncReply() {
+    el.email.required = reply() === "Email";
+    if (smsBox) smsBox.hidden = reply() !== "Text";
+  }
+  form.querySelectorAll("input[name=reply]").forEach(function (r) { r.addEventListener("change", syncReply); });
+  form.addEventListener("reset", function () { setTimeout(syncReply, 0); });
+  syncReply();
 
   var rules = {
     name: function () { return el.name.value.trim().length >= 2 ? "" : "Enter your name."; },
     phone: function () { return digits(el.phone.value).length === 10 ? "" : "Enter a 10-digit phone number."; },
     message: function () { return el.message.value.trim().length >= 2 ? "" : "Type your message."; },
     email: function () {
-      if (reply() !== "Email") return "";
       var v = el.email.value.trim();
-      if (!v) return "Enter your email so we can reply by email.";
+      if (!v) return reply() === "Email" ? "Enter your email so we can reply by email." : "";
       return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "" : "Check your email address.";
     }
   };
@@ -69,7 +70,7 @@
     Object.keys(rules).forEach(function (k) { if (check(k) && !bad) bad = el[k]; });
     if (bad) { bad.focus(); return; }
     if (el._honey.value || Date.now() - loadedAt < 2500) { finish(); return; }
-    var email = reply() === "Email" ? el.email.value.trim() : "";
+    var email = el.email.value.trim();
     var payload = {
       name: el.name.value.trim(),
       phone: fmtPhone(el.phone.value),
@@ -79,6 +80,9 @@
       _template: "table", _captcha: "false", _honey: ""
     };
     if (email) { payload.email = email; payload._replyto = email; }
+    var heard = form.elements.heard_about ? form.elements.heard_about.value : "";
+    payload.heard_about = heard || "Not given";
+    if (reply() === "Text") payload.sms_consent = form.elements.sms_consent && form.elements.sms_consent.checked ? "Yes, agreed to texts" : "No";
     btn.disabled = true; var label = btn.textContent; btn.textContent = "Sending…"; say("");
     fetch(C.form.endpoint, {
       method: "POST",
@@ -88,7 +92,10 @@
       return res.json().catch(function () { return {}; }).then(function (d) {
         if (!(res.ok && (d.success === true || d.success === "true"))) throw new Error(d.message || "HTTP " + res.status);
       });
-    }).then(finish).catch(function (err) {
+    }).then(function () {
+      if (window.fxTrack && heard) fxTrack("heard_about", { source: heard, form_type: "message" });
+      finish();
+    }).catch(function (err) {
       if (window.console) console.warn("Message failed:", err && err.message);
       say("That didn’t send. Try again, or call <a href=\"" + (C.phoneHref || "tel:+13348490404") + "\">" + (C.phoneDisplay || "(334) 849-0404") + "</a>.");
     }).then(function () { btn.disabled = false; btn.textContent = label; });

@@ -18,6 +18,8 @@
     problem: form.elements.problem,
     date: form.elements.date,
     time: form.elements.time,
+    heard_about: form.elements.heard_about,
+    sms_consent: form.elements.sms_consent,
     honey: form.elements._honey
   };
   var devWrap = $("[data-bk-devices]"), modelsBox = $("[data-bk-models]"), modelSel = $("[data-bk-model]");
@@ -180,6 +182,7 @@
     }
   }
   form.addEventListener("change", function () { setTimeout(updateExtras, 0); });
+  document.addEventListener("fixit:prices", updateExtras); // prices updated from the Google Sheet
 
   devWrap.addEventListener("change", function (e) {
     state.device = e.target.value; state.model = "";
@@ -207,11 +210,13 @@
   /* ---------- 5. Reply method ---------- */
   function syncReply() {
     var byEmail = radioVal("reply") === "Email";
-    emailBox.hidden = !byEmail;
     f.email.required = byEmail;
-    if (byEmail && document.activeElement && document.activeElement.name === "reply") f.email.focus();
+    var sms = form.querySelector("[data-sms-consent]");
+    if (sms) sms.hidden = radioVal("reply") !== "Text";
   }
   form.querySelectorAll("input[name=reply]").forEach(function (r) { r.addEventListener("change", syncReply); });
+  form.addEventListener("reset", function () { setTimeout(syncReply, 0); });
+  syncReply();
 
   /* ---------- Prefill from the quote tool (?device=&model=&repair=&part=) ---------- */
   var qs = new URLSearchParams(location.search);
@@ -297,8 +302,7 @@
     phone: { el: f.phone, err: "f-phone-error", test: function () { return digits(f.phone.value).length === 10 ? "" : "Enter a 10-digit phone number, like (334) 555-0123."; } },
     email: { el: f.email, err: "f-email-error", test: function () {
       var v = f.email.value.trim();
-      if (radioVal("reply") !== "Email") return "";
-      if (!v) return "Enter your email so we can reply by email.";
+      if (!v) return radioVal("reply") === "Email" ? "Enter your email so we can reply by email." : "";
       return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "" : "Check your email address. It should look like name@example.com.";
     } }
   };
@@ -347,7 +351,7 @@
     var visit = visitVal(), reply = radioVal("reply");
     var repairLabel = P.repairs[state.repair] || state.repair;
     var part = partLabel();
-    var email = radioVal("reply") === "Email" ? f.email.value.trim() : "";
+    var email = f.email.value.trim();
     var payload = {
       name: f.name.value.trim(),
       phone: fmtPhone(f.phone.value),
@@ -360,6 +364,8 @@
       visit: visit,
       estimated_price: estimateText() || "Free quote",
       discount: radioVal("discount") || "None",
+      heard_about: (f.heard_about && f.heard_about.value) || "Not given",
+      sms_consent: reply === "Text" ? (f.sms_consent && f.sms_consent.checked ? "Yes, agreed to texts" : "No") : undefined,
       preferred_date: visit === "Book a time" ? f.date.value : undefined,
       preferred_time: visit === "Book a time" ? (f.time.value || "Any time") : undefined,
       _subject: "Repair request: " + deviceLabel() + " (" + repairLabel + (part && part !== "Not sure" ? ", " + part : "") + ") · " +
@@ -400,7 +406,10 @@
           if (!(res.ok && (data.success === true || data.success === "true"))) throw new Error((data && data.message) || ("HTTP " + res.status));
         });
       })
-      .then(done)
+      .then(function () {
+        if (window.fxTrack && f.heard_about && f.heard_about.value) fxTrack("heard_about", { source: f.heard_about.value, form_type: "quote" });
+        done();
+      })
       .catch(function (err) {
         if (window.console) console.warn("Form send failed:", err && err.message);
         var phone = C.phoneDisplay || "(334) 849-0404";

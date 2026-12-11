@@ -204,14 +204,16 @@
     render(items, false);
   }
 
-  /* ---- 2. live Google reviews ---- */
-  if (!blocks.length) return;          // pages that only show the rating
-  if (!R.googleApiKey) { manual(); return; }
+  /* ---- 2. live Google rating + reviews ----
+     Runs on every page (the footer and trust bar show the rating), but asks
+     Google at most once every 12 hours per visitor: the answer is cached. */
+  if (!R.googleApiKey) { if (blocks.length) manual(); return; }
 
-  var CACHE_KEY = "fixit4u-reviews-v1";
+  var CACHE_KEY = "fixit4u-reviews-v2";
+  var CACHE_MS = 12 * 3600 * 1000;
   try {
-    var cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
-    if (cached && Date.now() - cached.t < 6 * 3600 * 1000) { apply(cached.d); return; }
+    var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+    if (cached && cached.d && Date.now() - cached.t < CACHE_MS) { apply(cached.d); return; }
   } catch (e) { /* storage unavailable */ }
 
   function apply(d) {
@@ -261,13 +263,13 @@
               };
             });
           var d = { id: id, rating: place.rating, count: place.userRatingCount, url: place.googleMapsURI, reviews: reviews };
-          try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), d: d })); } catch (e) { /* ignore */ }
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), d: d })); } catch (e) { /* ignore */ }
           apply(d);
         });
       });
     })
     .catch(function (err) {
       if (window.console) console.warn("Google reviews unavailable:", err && err.message);
-      manual();
+      if (blocks.length) manual();
     });
 })();

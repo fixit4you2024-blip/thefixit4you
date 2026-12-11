@@ -18,22 +18,26 @@
   }
 
   var list = cards[0].closest("ul");
-  var priced = [], unpriced = [];
-  cards.forEach(function (a) {
-    var k = a.getAttribute("data-pp").split("|");
-    var lo = lowest(k[0], k[1]);
-    var price = a.querySelector(".pp-price");
-    if (lo != null) {
-      price.innerHTML = "<small>Estimated from</small> " + money(lo);
-      a.classList.add("is-priced");
-      priced.push(a.parentNode);
-    } else {
-      price.textContent = "Free quote";
-      unpriced.push(a.parentNode);
-    }
-  });
-  // priced repairs first
-  priced.concat(unpriced).forEach(function (li) { list.appendChild(li); });
+  function fill() {
+    var priced = [], unpriced = [];
+    cards.forEach(function (a) {
+      var k = a.getAttribute("data-pp").split("|");
+      var lo = lowest(k[0], k[1]);
+      var price = a.querySelector(".pp-price");
+      a.classList.toggle("is-priced", lo != null);
+      if (lo != null) {
+        price.innerHTML = "<small>Estimated from</small> " + money(lo);
+        priced.push(a.parentNode);
+      } else {
+        price.textContent = "Free quote";
+        unpriced.push(a.parentNode);
+      }
+    });
+    // priced repairs first
+    priced.concat(unpriced).forEach(function (li) { list.appendChild(li); });
+  }
+  fill();
+  document.addEventListener("fixit:prices", fill); // prices updated from the Google Sheet
 })();
 
 /* Hero phone lock screen: live Auburn time, date and open status */
